@@ -14,7 +14,7 @@ Everything builds from the command line on a Mac with Xcode; the project is gene
 XcodeGen (`tools/xcodegen`) from `project.yml`.
 
     make build        # the Mac app
-    make test         # engine tests + the app's unit tests on the Mac
+    make test         # the tools' checks, engine tests + the app's unit tests on the Mac
     make uitest       # UI tests on the Mac
     make help         # everything else, including archive, upload and testflight
 

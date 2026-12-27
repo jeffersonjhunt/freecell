@@ -267,7 +267,8 @@ faster first; on equal times, fewer moves; then the earlier win** (decision 2026
 - **Game Center** — four leaderboards in one set "FreeCell", one per mix of Hard Core and Relaxed:
   `com.oneoffendeavors.freecell.fastest`, `.fastest.hardcore`, `.fastest.relaxed` and
   `.fastest.relaxed.hardcore`, scored in seconds, lowest first, each player's best kept, shown as
-  a time. Created by `tools/asc.py gamecenter`.
+  a time (to the second), with no score range. Created by `tools/asc.py gamecenter`, which repeats
+  the app's ids and titles (`Tests/tools/test_asc.py` holds the two together).
 
 **Scores** (a tile on the More card) shows Your Top 10, the wins count, and the four Game Center
 boards with the player's best and rank. Tests never touch the player's Top 10, iCloud or Game

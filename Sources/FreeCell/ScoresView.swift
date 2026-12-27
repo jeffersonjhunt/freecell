@@ -2,7 +2,7 @@ import FreeCellEngine
 import SwiftUI
 
 /// Scores (spec "Scores"): a dark screen with your Top 10 (the ten fastest wins), how many games
-/// you've won, and the two Game Center boards. A sheet on iPhone and iPad (`done` closes it), a
+/// you've won, and the four Game Center boards. A sheet on iPhone and iPad (`done` closes it), a
 /// window on the Mac.
 struct ScoresView: View {
     let scores: ScoreBook

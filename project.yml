@@ -42,9 +42,9 @@ targets:
         ENABLE_PREVIEWS: YES
         # Game Center and iCloud's key-value store (spec "Scores"); everything else is the defaults.
         CODE_SIGN_ENTITLEMENTS: Config/FreeCell.entitlements
-        # Mac: App Sandbox, plus outgoing connections — Game Center needs them (since 1.1 the app is
-        # no longer network-free: Game Center and iCloud, both Apple's; still no network code of
-        # its own and nothing incoming).
+        # Mac: App Sandbox, plus outgoing connections — Game Center needs them (the app is not
+        # network-free: Game Center and iCloud, both Apple's; no network code of its own and
+        # nothing incoming).
         ENABLE_APP_SANDBOX[sdk=macosx*]: YES
         ENABLE_OUTGOING_NETWORK_CONNECTIONS[sdk=macosx*]: YES
         ENABLE_HARDENED_RUNTIME[sdk=macosx*]: YES

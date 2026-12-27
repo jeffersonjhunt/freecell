@@ -111,7 +111,8 @@ logs: ## Stream the running app's logs
 stop: ## Quit the running Mac app
 	-killall FreeCell
 
-test: generate ## Engine tests + the app's unit tests on the Mac
+test: generate ## The tools' checks, engine tests + the app's unit tests on the Mac
+	python3 -I Tests/tools/test_asc.py
 	swift test --package-path Packages/FreeCellEngine
 	$(UNLOCK) $(XCB) -destination 'platform=macOS' -only-testing:FreeCellTests $(MAC_SIGN) test
 
