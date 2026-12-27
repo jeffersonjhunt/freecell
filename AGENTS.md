@@ -53,8 +53,8 @@ tracker; this list is that plan and what the repository shows of it. From here o
 | F2 | the engine | branch `feat/f2-engine`, not merged |
 | F3 | the board | branch `feat/f3-board`, not merged |
 | F3b | Relaxed, and saying why a run will not move (added 2026-10-22, from a tester's report) | branch `feat/f3b-relaxed`, not merged |
-| F4 | the app | not started as a unit: the commit on `feat/f3-board` moves the whole app to the new engine |
-| F5 | scores | not started as a unit: the same commit ranks the Top 10 by time; the testers' notes say the Game Center leaderboards are not set up |
+| F4 | the app | partly on `feat/f3-board`: its commit moves the whole app to the new engine; the owner says what is left |
+| F5 | scores | partly on `feat/f3-board`: the same commit ranks the Top 10 by time, and the testers' notes say the Game Center leaderboards are not set up; the owner says what is left |
 | F6 | release preparation | not started |
 | F7 | the store | not started |
 
@@ -122,10 +122,11 @@ Given while Solitaire was built; they hold here.
   opened), prefer checks that open nothing, and stop what you launch (`make stop`). The owner, 2026-09-28, after a
   trace was opened and closed for them: "so when you run the profiler I have to click save on the dialog that pops
   up".
-- **One signer for the Mac app.** When a Mac app's signer changes, macOS asks on the Mac's screen and test runs
-  hang until someone clicks; the owner does not click anything on the Mac for builds (2026-10-01). So no ad-hoc
-  build on the build host (never `DEV_TEAM=`), and never the skill's override for a signer change without the
-  owner's word. Do not install or open a TestFlight copy of the app there either.
+- **One signer for the Mac app on a given Mac:** whatever that Mac's settings give (its gitignored `.devteam` or
+  `.signid`, which the skill carries from the owner's clone into the worktree; with none, ad-hoc). Never change it
+  by `DEV_TEAM=` or `SIGN_ID=` on the command line, or by the skill's signer-change override, without the owner's
+  word: macOS then asks on the Mac's screen and test runs hang until someone clicks (2026-10-01). Do not install
+  or open a TestFlight or App Store copy of the app on the build host.
 - **Bundle ids are under `com.oneoffendeavors`.**
 - **On the Mac, repositories live under `Source/Edda`,** and commands name the full path, not `~/`. The owner,
   2026-09-29: "make sure you use ~/Source/Edda and the prefix path, you have a tendancy to use ~/ which is annoying
