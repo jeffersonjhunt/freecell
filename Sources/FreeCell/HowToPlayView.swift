@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The in-app help: the rules of Klondike and this platform's controls. On the Mac it is the
+/// The in-app help: the rules of FreeCell and this platform's controls. On the Mac it is the
 /// Help ▸ FreeCell Help window (⌘?); on iPhone and iPad a sheet opened from More ▸ How to Play
 /// or, with a keyboard, the Help menu. The same content as the README's "How to play".
 struct HowToPlayView: View {

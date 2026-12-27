@@ -127,13 +127,21 @@ def bundle_id(create):
         print(f"{BUNDLE_ID} is not registered (pass --create)")
 
 
-# Spec "Scores": one board per draw mode and difficulty, each player's best kept, highest first.
+# Spec "Scores": one board per mix of Hard Core and Relaxed. The ids and titles are the app's
+# (GameCenter.Board in Sources/FreeCell/GameCenter.swift); Tests/tools/test_asc.py holds the two together.
 LEADERBOARDS = [
-    ("com.oneoffendeavors.freecell.draw1", "Draw 1"),
-    ("com.oneoffendeavors.freecell.draw3", "Draw 3"),
-    ("com.oneoffendeavors.freecell.draw1.hardcore", "Draw 1 · Hard Core"),
-    ("com.oneoffendeavors.freecell.draw3.hardcore", "Draw 3 · Hard Core"),
+    ("com.oneoffendeavors.freecell.fastest", "Fastest"),
+    ("com.oneoffendeavors.freecell.fastest.hardcore", "Fastest · Hard Core"),
+    ("com.oneoffendeavors.freecell.fastest.relaxed", "Fastest · Relaxed"),
+    ("com.oneoffendeavors.freecell.fastest.relaxed.hardcore", "Fastest · Relaxed, Hard Core"),
 ]
+# The app submits a win's time in whole seconds, so: shown as a time to the second, each player's
+# best kept, lowest first. No score range: the app's clock has no limit, and the range is optional.
+LEADERBOARD_ATTRIBUTES = {
+    "defaultFormatter": "ELAPSED_TIME_SECOND",
+    "submissionType": "BEST_SCORE",
+    "scoreSortType": "ASC",
+}
 LEADERBOARD_SET = ("com.oneoffendeavors.freecell.leaderboards", "FreeCell")
 CAPABILITIES = {
     "GAME_CENTER": None,
@@ -189,14 +197,12 @@ def gamecenter(create):
         if vendor in boards or not create:
             continue
         board = post("/v1/gameCenterLeaderboards", {"data": {"type": "gameCenterLeaderboards", "attributes": {
-            "referenceName": f"FreeCell — {name}", "vendorIdentifier": vendor, "defaultFormatter": "INTEGER",
-            "submissionType": "BEST_SCORE", "scoreSortType": "DESC", "scoreRangeStart": "0",
-            "scoreRangeEnd": "1000"}, "relationships": {"gameCenterDetail": rel("gameCenterDetails", detail_id)}}},
+            "referenceName": f"FreeCell — {name}", "vendorIdentifier": vendor, **LEADERBOARD_ATTRIBUTES},
+            "relationships": {"gameCenterDetail": rel("gameCenterDetails", detail_id)}}},
             f"leaderboard {name}")["data"]["id"]
         boards[vendor] = board
         post("/v1/gameCenterLeaderboardLocalizations", {"data": {"type": "gameCenterLeaderboardLocalizations",
-             "attributes": {"locale": "en-US", "name": name, "formatterSuffix": " points",
-                            "formatterSuffixSingular": " point"},
+             "attributes": {"locale": "en-US", "name": name},
              "relationships": {"gameCenterLeaderboard": rel("gameCenterLeaderboards", board)}}},
              f"English name for {name}")
 

@@ -54,7 +54,7 @@ tracker; this list is that plan and what the repository shows of it. From here o
 | F3 | the board | on `main` (pull request 4, 2026-12-26) |
 | F3b | Relaxed, and saying why a run will not move (added 2026-10-22, from a tester's report) | on `main` (pull request 4, 2026-12-26) |
 | F4 | the app | partly on `main`: the whole app (`Sources/FreeCell`) runs on the new engine, with its dialogs, settings, help, save file and its unit and UI tests; the owner says what is left |
-| F5 | scores | partly on `main`: the Top 10 ranks by time, then moves, then the earlier win, and syncs with the wins count through iCloud's key-value store; a win is sent to one of four Game Center boards (`.fastest…`); both entitlements are in `Config/FreeCell.entitlements`. `tools/asc.py gamecenter` still names Solitaire's four boards (`.draw1`, `.draw3`…), and the testers' notes say the leaderboards are not set up; the owner says what is left |
+| F5 | scores | partly on `main`: the Top 10 ranks by time, then moves, then the earlier win, and syncs with the wins count through iCloud's key-value store; a win is sent to one of four Game Center boards (`.fastest…`); both entitlements are in `Config/FreeCell.entitlements`. `tools/asc.py gamecenter` names the same four boards, as a time in seconds, lowest first (issue 6); whether they exist in App Store Connect is not established, and the testers' notes say the leaderboards are not set up; the owner says what is left |
 | F6 | release preparation | not started |
 | F7 | the store | not started |
 
@@ -95,7 +95,7 @@ tracker; this list is that plan and what the repository shows of it. From here o
 
 | when | command | what it runs |
 |---|---|---|
-| the gate, once, at a branch's end | `xc-remote.py --committed -- make test` | generates the project, then the engine's tests (`swift test` in `Packages/FreeCellEngine`) and the app's unit tests (`FreeCellTests`, on the Mac) |
+| the gate, once, at a branch's end | `xc-remote.py --committed -- make test` | generates the project, then the tools' checks (`Tests/tools/test_asc.py`, no network), the engine's tests (`swift test` in `Packages/FreeCellEngine`) and the app's unit tests (`FreeCellTests`, on the Mac) |
 | when the change touches the interface | `xc-remote.py --committed -- make uitest` | the UI tests (`FreeCellUITests`) in the running Mac app |
 | while building | `xc-remote.py -- make test`, or a narrower command | the same, on work not yet committed |
 

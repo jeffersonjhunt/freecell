@@ -1,9 +1,11 @@
 import FreeCellEngine
 import SwiftUI
 
-/// Settings (spec "Settings, About and the More menu"): resuming at launch, the draw pile's side,
-/// and the card face and back, with a live preview. (The draw mode is the draw chip's, not a setting.) A sheet on iPhone and iPad, the Settings window (⌘,) on the Mac.
-/// Every change is saved and applied at once, the game in progress included.
+/// Settings (spec "Settings, About and the More menu"): resuming at launch, Hard Core, Relaxed,
+/// playing cards home, asking before a game ends, the Restart button, the win animation, and the
+/// card face and back, with a live preview. A sheet on iPhone and iPad, the Settings window (⌘,)
+/// on the Mac. Every change is saved and applied at once, the game in progress included; Hard
+/// Core and Relaxed are the game's own, and changing one deals a new game.
 struct SettingsView: View {
     let store: GameStore
     let ui: AppUI
