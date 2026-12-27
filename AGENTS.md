@@ -11,7 +11,7 @@ animations, scores and release tooling. Bundle id `com.oneoffendeavors.freecell`
   Decisions), used by the owner from TestFlight first.
 - **Out of scope:** what [spec.md](spec.md) rules out (ads, purchases, accounts, analytics, hints or a solver).
 - **Stage:** not released. `project.yml` says version 1.0 and nothing is tagged. A TestFlight build has gone to
-  testers (below), from a branch that is not merged.
+  testers (below); the branch it came from is now merged.
 - **Source of truth:** [spec.md](spec.md); its Decisions table overrides the text above it.
 
 ## How work is run, and how it reaches the owner
@@ -50,19 +50,19 @@ tracker; this list is that plan and what the repository shows of it. From here o
 |---|---|---|
 | F0 | setup: the copy of Solitaire 1.1, renamed | on `main` |
 | F1 | the spec, from the approved mockups | on `main` (the mockups are not in the repository) |
-| F2 | the engine | branch `feat/f2-engine`, not merged |
-| F3 | the board | branch `feat/f3-board`, not merged |
-| F3b | Relaxed, and saying why a run will not move (added 2026-10-22, from a tester's report) | branch `feat/f3b-relaxed`, not merged |
-| F4 | the app | partly on `feat/f3-board`: its commit moves the whole app to the new engine; the owner says what is left |
-| F5 | scores | partly on `feat/f3-board`: the same commit ranks the Top 10 by time, and the testers' notes say the Game Center leaderboards are not set up; the owner says what is left |
+| F2 | the engine | on `main` (pull request 4, 2026-12-26) |
+| F3 | the board | on `main` (pull request 4, 2026-12-26) |
+| F3b | Relaxed, and saying why a run will not move (added 2026-10-22, from a tester's report) | on `main` (pull request 4, 2026-12-26) |
+| F4 | the app | partly on `main`: the whole app (`Sources/FreeCell`) runs on the new engine, with its dialogs, settings, help, save file and its unit and UI tests; the owner says what is left |
+| F5 | scores | partly on `main`: the Top 10 ranks by time, then moves, then the earlier win, and syncs with the wins count through iCloud's key-value store; a win is sent to one of four Game Center boards (`.fastest…`); both entitlements are in `Config/FreeCell.entitlements`. `tools/asc.py gamecenter` still names Solitaire's four boards (`.draw1`, `.draw3`…), and the testers' notes say the leaderboards are not set up; the owner says what is left |
 | F6 | release preparation | not started |
 | F7 | the store | not started |
 
-- **`main` is still Klondike under FreeCell's name.** It holds the rename and FreeCell's spec; its code and tests
-  are Solitaire's, renamed. FreeCell itself is on the branches.
-- **The three branches are one line,** each on top of the one before, so `feat/f3b-relaxed` is the tip: four
-  commits ahead of `main`, the last of them the notes for TestFlight build 202610230258 of 1.0. None has been
-  through a pull request. Whether they merge as they are is the owner's first decision here.
+- **`main` plays FreeCell.** Until pull request 4 (issue 3) it was Klondike under FreeCell's name: the rename,
+  FreeCell's spec, and Solitaire's code and tests. The owner merged that pull request on 2026-12-26.
+- **The three branches were one line,** each on top of the one before, with `feat/f3b-relaxed` the tip: four
+  commits, the last of them the notes for TestFlight build 202610230258 of 1.0. All four are on `main`.
+  `feat/f2-engine` and `feat/f3-board` are still on the forge, merged; `feat/f3b-relaxed` is not listed there.
 
 ### What is copied from the model, solitaire
 
