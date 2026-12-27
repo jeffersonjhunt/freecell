@@ -113,6 +113,7 @@ struct GameState: Codable, Sendable, Equatable {
     var tableau: [[Card]]       // always 8
     var number: Int             // the game number, 1...1_000_000
     var isHardCore: Bool        // two free cells (see "Hard Core")
+    var isRelaxed: Bool         // the run limit lifted (see "Relaxed")
     var moveCount: Int
     var elapsed: TimeInterval
     var isWon: Bool
@@ -132,7 +133,7 @@ move — it returns `nil` or `false` so the view can simply not animate.
 ```swift
 enum FreeCellEngine {
     static func deal(number: Int) -> [[Card]]                     // Microsoft's layout
-    static func newGame(number: Int, hardCore: Bool) -> GameState
+    static func newGame(number: Int, hardCore: Bool, relaxed: Bool) -> GameState
     static func restart(_ state: GameState) -> GameState         // same number, marked restarted
     static func randomNumber(using: inout some RandomNumberGenerator) -> Int  // never unwinnable
     static func canMove(_ move: Move, in state: GameState) -> Bool
@@ -268,7 +269,7 @@ faster first; on equal times, fewer moves; then the earlier win** (decision 2026
   `.fastest.relaxed.hardcore`, scored in seconds, lowest first, each player's best kept, shown as
   a time. Created by `tools/asc.py gamecenter`.
 
-**Scores** (a tile on the More card) shows Your Top 10, the wins count, and the two Game Center
+**Scores** (a tile on the More card) shows Your Top 10, the wins count, and the four Game Center
 boards with the player's best and rank. Tests never touch the player's Top 10, iCloud or Game
 Center.
 
@@ -336,7 +337,7 @@ asked about, and not at all with Ask before ending a game off.
   dialogs"); any number may be typed, 11982 included.
 - **The win card** offers New Game and Choose a game; nothing is asked, the game being over.
 
-The last deal's Hard Core mode is used for the next New Game and the next launch's fresh deal.
+The last deal's Hard Core and Relaxed modes are used for the next New Game and the next launch's fresh deal.
 Asking stops auto-finish where it is; Cancel leaves the game and its clock untouched.
 
 ## Restart
@@ -356,7 +357,7 @@ resumed only if it holds 52 distinct cards, 8 columns, 4 foundations, a cell cou
 and a number in range, and isn't won; anything else is discarded silently for a fresh deal. Undo
 is not saved.
 
-Settings in `UserDefaults` (`@AppStorage`): resume, Hard Core of the last deal, play cards home
+Settings in `UserDefaults` (`@AppStorage`): resume, Hard Core and Relaxed of the last deal, play cards home
 automatically, ask before ending a game, restart button, card face, card back, win animation. An
 unknown stored value falls back to its default. Closing the Mac's game window quits the app.
 
