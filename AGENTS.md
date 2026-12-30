@@ -84,9 +84,11 @@ tracker; this list is that plan and what the repository shows of it. From here o
   container, this clone and its worktrees, and cannot run Xcode there. A job is started with the sdlc skill's
   `forge.py gate start` on a pushed commit and runs in a macOS guest that is made for it and deleted after it: no
   signing identity, no Apple account, nothing kept from an earlier run. `tools/gate/README.md` is the runbook.
-- **Signed work is not done on the runner:** a build for a device, an archive, an export, an upload. It goes
-  through the **apple-xcodebuild skill**'s `xc-remote.py -- CMD` on the Mac build host, and only on the owner's
-  word. Nothing is edited or committed on that Mac. The skill says the rest.
+- **Two kinds of work are not done on the runner:** signed work (a build for a device, an archive, an export, an
+  upload), and work whose output must be kept (a profile's trace, `make run`): a guest is deleted after its job
+  and the workflow keeps no files. Both go through the **apple-xcodebuild skill**'s `xc-remote.py -- CMD` on the
+  Mac build host, and only on the owner's word. Nothing is edited or committed on that Mac. The skill says the
+  rest.
 - **Toolchain:** Xcode 16 or later, Swift 6. The Xcode project is generated from `project.yml` by the XcodeGen
   pinned in `.xcodegen-version`, and is not committed: change `project.yml`, never the project.
 - **Tools:** `tools/xcodegen` (runs the pinned XcodeGen: the one on the `PATH` when it is that version, else its
@@ -101,31 +103,36 @@ tracker; this list is that plan and what the repository shows of it. From here o
 | when | command | what it runs |
 |---|---|---|
 | the gate, once, at a branch's end | `forge.py gate start freecell --ref <branch> --sha "$(git rev-parse HEAD)"`, then `forge.py gate wait freecell <run> --limit 900` | `make test` in a new guest: generates the project, then the tools' checks (`Tests/tools/test_asc.py`, no network, and `Tests/tools/test_gate.py`, which holds the gate's workflow to its scaffold), the engine's tests (`swift test` in `Packages/FreeCellEngine`) and the app's unit tests (`FreeCellTests`, in the Mac app) |
-| while building, a narrower run of the gate | the same `gate start` with `--args '<words>'` | `make test <words>`: `make` takes `NAME=value` words. Still a gate run: it marks the commit, and the mark says the words |
-| while building, any other command | the same `gate start` with `--cmd '<command>'` | that command in a new guest. A try: it marks nothing |
+| the gate with words for `make` | the same `gate start` with `--args '<words>'` | `make test <words>`: `make` takes `NAME=value` words. Still a gate run: it marks the commit, and the mark's description carries the words. It is not narrower: the Makefile has no variable that narrows `make test`, which always runs all four steps, so today there is no narrower gate run |
+| while building, a narrower run or any other command | the same `gate start` with `--cmd '<command>'` | that command in a new guest. A try: it marks nothing |
 
 - **The gate runs on a pushed commit, and its record is the mark `gate` on that commit** (success or failure, with
   the run's number). The pull request quotes the run and its time. `gate start` prints the run; `gate wait` ends
-  0 when it passed, 1 when it did not, 4 when the limit was reached and the run is still going; `gate show` reads
-  a run's log. There is no fallback: when the runner is out of reach, the gate waits for it.
+  0 when it passed, 1 when it did not, 4 when the limit was reached and the run is still going, and 2 when the
+  run's state is not known (the forge refused or was not reached, or has no such run). On 2 and on 4 nothing is
+  cancelled: the run may still be going, so do not start another; read it again with `gate wait` or `gate show`.
+  `gate show` reads a run's log. There is no fallback: when the runner is out of reach, the gate waits for it.
 - **One run at a time on a branch.** A second run on the same branch waits for the first, and a run that is still
   waiting is cancelled when a newer one is started on that branch (seen on issue 9). Start the next run when the
   one before has started or ended.
-- **The build in a guest is unsigned.** With no `.signid` and no `.devteam` the Makefile signs ad hoc and leaves the
-  entitlements file out, because an ad hoc build that carries the Game Center and iCloud entitlements does not
-  launch. So no gate run reaches Game Center or iCloud, and the unit tests do not need them: they give the score
+- **The build in a guest is signed ad hoc, without the entitlements file.** A guest has no `.signid` and no
+  `.devteam`, and for that case the Makefile leaves the file out, because an ad hoc build that carries the Game
+  Center and iCloud entitlements does not launch. So that build has no Game Center and no iCloud, no gate run
+  reaches them, and the unit tests do not need them: they give the score
   book no cloud store and keep Game Center switched off.
 - **A job downloads nothing.** XcodeGen is in the runner's image at the pinned version, and the engine package has
   no dependencies. A change that adds a download to `make test` says so on its issue first.
 - **The first gate took 1 minute** (issue 9, 2026-12-30: a cold build; about 20 seconds for the engine's tests and
   35 for the app's 145 unit tests, of which the tests themselves are 7). That is the budget's starting point. A
   run well past it is said to the owner.
-- **`make uitest` is not part of the gate.** Tried once in a guest (issue 9): it builds and runs there, 22 tests in
-  about 5 and a half minutes of a 6 minute run, and one of them failed (`testNewGameAsksOnlyWhenAGameWouldBeLost`,
-  not yet looked into). When a change touches the interface, run it as a try (`--cmd 'make uitest'`) and say the
+- **`make uitest` is not part of the gate.** Tried once in a guest (issue 9): it builds and runs there, 22 of the 23 UI tests
+  in about 5 and a half minutes of a 6 minute run (`testCardsFollowLargerText` is built for iOS only, so the Mac
+  does not run it), and one of the 22 failed (`testNewGameAsksOnlyWhenAGameWouldBeLost`, not yet looked into). When a change touches the interface, run it as a try (`--cmd 'make uitest'`) and say the
   result; it does not mark the commit.
-- **`xc-remote.py` is for signed work only,** on the owner's word: device builds, archives and uploads. It is not
-  the gate and not a second way to run the tests.
+- **`xc-remote.py` is for signed work and for output that must be kept,** on the owner's word: device builds,
+  archives and uploads; and profiling (`make profile-mac`, `make profile`), `make run` and anything else whose
+  output must be kept, because a trace recorded in a guest is lost with the guest. It is not the gate and not a
+  second way to run the tests.
 - **Size the testing to the change** (house rules 1 to 3). Engine only: `swift test` in the package is enough
   while building, as a try (`--cmd 'swift test --package-path Packages/FreeCellEngine'`). A change to words or
   documents gets no gate.
