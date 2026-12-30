@@ -69,8 +69,9 @@ tracker; this list is that plan and what the repository shows of it. From here o
 - **Copied:** the code itself (a copy of Solitaire at its 1.1 release, then renamed), the Makefile and its
   targets, `tools/`, the XcodeGen pin, the layout of the tests, signing from gitignored files; and from Solitaire's
   setup: this file's shape, tracking by issues in the repository's own tracker, the two roles and their accounts,
-  the gate, the owner's rules for Apple work, the content rules and the issue templates.
-- **Left out:** Solitaire's store listing (`docs/app-store/listing.json`), its release notes and its 1.1 plan,
+  the owner's rules for Apple work, the content rules and the issue templates.
+- **Left out:** Solitaire's gate, which runs through the Mac build host (FreeCell's is a job on the Mac runner,
+  issue 9); Solitaire's store listing (`docs/app-store/listing.json`), its release notes and its 1.1 plan,
   removed at the rename (FreeCell's listing is F7's to write); Klondike's rules and its points (FreeCell ranks
   wins by time, then moves); Solitaire's stage (it is published and only extended; FreeCell 1.0 is not, and may
   still change).
@@ -78,14 +79,18 @@ tracker; this list is that plan and what the repository shows of it. From here o
 ## Where things are
 
 - **The forge is `origin`,** and the system of record. The machine's environment sheet (`setup.py arrive` prints it)
-  has its address, the two agents' accounts and the Mac build host. This file names none of them.
-- **The Mac build host does all building, testing and signing.** The agent works in its container: this clone and
-  its worktrees. Every command on the Mac goes through the **apple-xcodebuild skill**'s `xc-remote.py -- CMD`,
-  which takes the worktree's exact state to the Mac by git, checks it out there beside the owner's clone and runs
-  `CMD` under the Mac's one lock. Nothing is edited or committed on the Mac. The skill says the rest.
+  has its address, the two agents' accounts, the Mac runner and the Mac build host. This file names none of them.
+- **Building and testing are jobs on the fleet's Mac runner** (the label `mac`, two lanes). The agent works in its
+  container, this clone and its worktrees, and cannot run Xcode there. A job is started with the sdlc skill's
+  `forge.py gate start` on a pushed commit and runs in a macOS guest that is made for it and deleted after it: no
+  signing identity, no Apple account, nothing kept from an earlier run. `tools/gate/README.md` is the runbook.
+- **Signed work is not done on the runner:** a build for a device, an archive, an export, an upload. It goes
+  through the **apple-xcodebuild skill**'s `xc-remote.py -- CMD` on the Mac build host, and only on the owner's
+  word. Nothing is edited or committed on that Mac. The skill says the rest.
 - **Toolchain:** Xcode 16 or later, Swift 6. The Xcode project is generated from `project.yml` by the XcodeGen
   pinned in `.xcodegen-version`, and is not committed: change `project.yml`, never the project.
-- **Tools:** `tools/xcodegen` (runs the pinned XcodeGen), `tools/check-release.sh` (checks exported packages
+- **Tools:** `tools/xcodegen` (runs the pinned XcodeGen: the one on the `PATH` when it is that version, else its
+  own build), `tools/gate/` (the gate's runbook), `tools/check-release.sh` (checks exported packages
   before upload), `tools/asc.py` (App Store Connect: builds, listing, Game Center, submit), `tools/make-icon.swift`.
 - **Solitaire is read, never changed from here.** A fix both apps need is an issue in each repository.
 
@@ -95,19 +100,38 @@ tracker; this list is that plan and what the repository shows of it. From here o
 
 | when | command | what it runs |
 |---|---|---|
-| the gate, once, at a branch's end | `xc-remote.py --committed -- make test` | generates the project, then the tools' checks (`Tests/tools/test_asc.py`, no network), the engine's tests (`swift test` in `Packages/FreeCellEngine`) and the app's unit tests (`FreeCellTests`, on the Mac) |
-| when the change touches the interface | `xc-remote.py --committed -- make uitest` | the UI tests (`FreeCellUITests`) in the running Mac app |
-| while building | `xc-remote.py -- make test`, or a narrower command | the same, on work not yet committed |
+| the gate, once, at a branch's end | `forge.py gate start freecell --ref <branch> --sha "$(git rev-parse HEAD)"`, then `forge.py gate wait freecell <run> --limit 900` | `make test` in a new guest: generates the project, then the tools' checks (`Tests/tools/test_asc.py`, no network, and `Tests/tools/test_gate.py`, which holds the gate's workflow to its scaffold), the engine's tests (`swift test` in `Packages/FreeCellEngine`) and the app's unit tests (`FreeCellTests`, in the Mac app) |
+| while building, a narrower run of the gate | the same `gate start` with `--args '<words>'` | `make test <words>`: `make` takes `NAME=value` words. Still a gate run: it marks the commit, and the mark says the words |
+| while building, any other command | the same `gate start` with `--cmd '<command>'` | that command in a new guest. A try: it marks nothing |
 
-- **The gate runs on a pushed commit** (`--committed`), and its result is quoted in the pull request.
-- **`make uitest` needs the Mac idle:** macOS will not bring the app to the front while someone is using the Mac,
-  and the tests then fail. Ask the owner before running it.
-- **Not timed yet.** Write the first gate's time here, and the UI tests' time beside it; they are the budget's
-  starting point. A run well past them is said to the owner.
+- **The gate runs on a pushed commit, and its record is the mark `gate` on that commit** (success or failure, with
+  the run's number). The pull request quotes the run and its time. `gate start` prints the run; `gate wait` ends
+  0 when it passed, 1 when it did not, 4 when the limit was reached and the run is still going; `gate show` reads
+  a run's log. There is no fallback: when the runner is out of reach, the gate waits for it.
+- **One run at a time on a branch.** A second run on the same branch waits for the first, and a run that is still
+  waiting is cancelled when a newer one is started on that branch (seen on issue 9). Start the next run when the
+  one before has started or ended.
+- **The build in a guest is unsigned.** With no `.signid` and no `.devteam` the Makefile signs ad hoc and leaves the
+  entitlements file out, because an ad hoc build that carries the Game Center and iCloud entitlements does not
+  launch. So no gate run reaches Game Center or iCloud, and the unit tests do not need them: they give the score
+  book no cloud store and keep Game Center switched off.
+- **A job downloads nothing.** XcodeGen is in the runner's image at the pinned version, and the engine package has
+  no dependencies. A change that adds a download to `make test` says so on its issue first.
+- **The first gate took 1 minute** (issue 9, 2026-12-30: a cold build; about 20 seconds for the engine's tests and
+  35 for the app's 145 unit tests, of which the tests themselves are 7). That is the budget's starting point. A
+  run well past it is said to the owner.
+- **`make uitest` is not part of the gate.** Tried once in a guest (issue 9): it builds and runs there, 22 tests in
+  about 5 and a half minutes of a 6 minute run, and one of them failed (`testNewGameAsksOnlyWhenAGameWouldBeLost`,
+  not yet looked into). When a change touches the interface, run it as a try (`--cmd 'make uitest'`) and say the
+  result; it does not mark the commit.
+- **`xc-remote.py` is for signed work only,** on the owner's word: device builds, archives and uploads. It is not
+  the gate and not a second way to run the tests.
 - **Size the testing to the change** (house rules 1 to 3). Engine only: `swift test` in the package is enough
-  while building. A change to words or documents gets no gate.
+  while building, as a try (`--cmd 'swift test --package-path Packages/FreeCellEngine'`). A change to words or
+  documents gets no gate.
 - **Signing and release targets** (`archive`, `export`, `upload`, `testflight`; `install` and `profile` for a
-  device) are run only when the owner asks for a release or a device build. Uploading is publishing.
+  device) are run only when the owner asks for a release or a device build, on the Mac build host. Uploading is
+  publishing.
 - **On any test failure: stop,** write down what failed and the one fix you propose, and ask before changing code
   or tests (house rule 8).
 
