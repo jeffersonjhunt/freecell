@@ -23,7 +23,10 @@ XCB       := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(C
 #   1. SIGN_ID  (.signid)  — a named code-signing identity; manual signing. Mac only.
 #   2. DEV_TEAM (.devteam) — your 10-character Apple team ID; automatic signing with your Apple
 #                            Development certificate. Required for an iPhone or iPad.
-#   3. (neither)           — ad-hoc (`-`): fine for your own Mac, not for a device.
+#   3. (neither)           — ad-hoc (`-`) and without the entitlements file: an ad-hoc build that
+#                            carries the Game Center and iCloud entitlements does not launch, so
+#                            its tests could not run. Fine for your own Mac and for a gate job;
+#                            no Game Center or iCloud in that build, and not for a device.
 SIGN_ID  ?= $(shell cat .signid 2>/dev/null)
 DEV_TEAM ?= $(shell cat .devteam 2>/dev/null)
 
@@ -51,7 +54,7 @@ else ifneq ($(strip $(DEV_TEAM)),)
   MAC_SIGN := CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM=$(DEV_TEAM) $(KEYCHAIN_FLAG) \
               -allowProvisioningUpdates $(ASC_AUTH)
 else
-  MAC_SIGN := CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual
+  MAC_SIGN := CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGN_ENTITLEMENTS=
 endif
 IOS_SIGN := CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM=$(DEV_TEAM) $(KEYCHAIN_FLAG) \
             -allowProvisioningUpdates -allowProvisioningDeviceRegistration $(ASC_AUTH)
@@ -86,7 +89,7 @@ xcodegen: ## Build the pinned XcodeGen if needed
 generate: ## Generate the .xcodeproj from project.yml
 	$(XCODEGEN) generate --quiet
 
-build: generate ## Build the Mac app (signed per .signid / .devteam, else ad-hoc)
+build: generate ## Build the Mac app (signed per .signid / .devteam, else ad-hoc, no entitlements)
 	$(UNLOCK) $(XCB) -destination 'generic/platform=macOS' $(MAC_SIGN) build
 	@echo ">> built: $(MAC_APP)"
 
