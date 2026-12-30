@@ -1,7 +1,10 @@
 #!/bin/bash
 # Runs the XcodeGen pinned in .xcodegen-version ("<version>@<commit>"), passing its arguments on.
 #
-# The first run clones that tag, checks it is still at the pinned commit (a moved tag is refused,
+# An xcodegen on the PATH that reports exactly the pinned version is run as it is: a machine whose
+# image carries the pinned build (a gate job's guest) then downloads and builds nothing.
+#
+# Otherwise the first run clones that tag, checks it is still at the pinned commit (a moved tag is refused,
 # never built), and builds it into ~/Library/Caches/apple-xcodebuild/xcodegen/<version>-<commit12>/
 # — the cache the apple-xcodebuild skill uses, so `make` and the skill share one build.
 set -euo pipefail
@@ -13,6 +16,11 @@ want=${pin#*@}
 if [[ $pin != *@* || ! $want =~ ^[0-9a-f]{40}$ ]]; then
   echo "tools/xcodegen: .xcodegen-version must be <version>@<40-hex commit>, not '$pin'" >&2
   exit 1
+fi
+
+# The version is all a binary can say of itself; the commit is checked only for a build made here.
+if have=$(command -v xcodegen) && [ "$("$have" --version 2>/dev/null)" = "Version: $ver" ]; then
+  exec "$have" "$@"
 fi
 
 base="$HOME/Library/Caches/apple-xcodebuild/xcodegen/$ver-${want:0:12}"
