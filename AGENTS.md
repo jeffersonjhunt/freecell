@@ -19,7 +19,7 @@ animations, scores and release tooling. Bundle id `com.oneoffendeavors.freecell`
 The lifecycle is the **sdlc skill**, with these settings:
 
 <!-- sdlc:begin -->
-skill.min_version: 1.7.1
+skill.min_version: 1.13.0
 tracker: gitea
 setup.roles: coordinated
 roles.coordinator: claude-coord

@@ -116,6 +116,7 @@ stop: ## Quit the running Mac app
 
 test: generate ## The tools' checks, engine tests + the app's unit tests on the Mac
 	python3 -I Tests/tools/test_asc.py
+	python3 -I Tests/tools/test_gate.py
 	swift test --package-path Packages/FreeCellEngine
 	$(UNLOCK) $(XCB) -destination 'platform=macOS' -only-testing:FreeCellTests $(MAC_SIGN) test
 
