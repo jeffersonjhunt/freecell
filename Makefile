@@ -2,7 +2,8 @@
 # Run `make help` for targets. Needs full Xcode as the active toolchain:
 #   sudo xcode-select -s /Applications/Xcode.app
 # The .xcodeproj is generated from project.yml by the XcodeGen pinned in .xcodegen-version
-# (tools/xcodegen builds it once into a shared cache).
+# (tools/xcodegen runs the one on the PATH when it is that version, else builds it once into a
+# shared cache).
 
 # The version testers and the store see: project.yml's MARKETING_VERSION.
 VERSION := $(shell sed -n 's/^ *MARKETING_VERSION: *"\(.*\)"/\1/p' project.yml)

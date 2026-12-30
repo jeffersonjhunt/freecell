@@ -1,6 +1,7 @@
 # XcodeGen spec — the source of truth. The .xcodeproj is generated from it (and gitignored):
 # `make` on the Mac and the apple-xcodebuild skill's xc-build.py both regenerate it before every
-# build, using the XcodeGen pinned in .xcodegen-version (built once into a shared cache on the Mac).
+# build, using the XcodeGen pinned in .xcodegen-version (tools/xcodegen: the one on the PATH when it is
+# that version, else built once into a shared cache on the Mac).
 name: FreeCell
 options:
   bundleIdPrefix: com.oneoffendeavors
